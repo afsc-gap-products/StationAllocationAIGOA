@@ -1,0 +1,5 @@
+STATION_TYPE,DESCRIPTION
+Assigned,Assigned station. 
+Alternate,Alternate station for an assigned station. 
+New/Bonus,New or bonus station not assigned prior to the survey.
+UT Search,Station fully searched and deemed untrawlable
