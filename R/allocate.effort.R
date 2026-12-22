@@ -37,7 +37,7 @@ allocate.effort <- function(channel = NULL,
                                    AREA_KM2 AS AREA
                                    FROM GAP_PRODUCTS.AREA
                                    WHERE SURVEY_DEFINITION_ID = 52
-                                   AND DESIGN_YEAR = 1980
+                                   AND DESIGN_YEAR = 1991
                                    AND AREA_TYPE = 'STRATUM'",
                             believeNRows = FALSE)
 
@@ -147,5 +147,10 @@ allocate.effort <- function(channel = NULL,
                           }))
 
   ## Round and return return
-  return(round(x = weighted_allocation, digits = 0))
+  return(
+    list(ss_allocation = subset(x = mean_allocation_spp,
+                                select = c(SPECIES_CODE, STRATUM, MEAN_N_OPT)),
+         ms_allocation = round(x = weighted_allocation,
+                               digits = 0))
+  )
 }
