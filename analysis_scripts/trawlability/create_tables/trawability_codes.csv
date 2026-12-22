@@ -1,0 +1,9 @@
+TRAWL_STATUS,DESCRIPTION
+1.1,Trawlable: Fully searched and deemed trawlable
+1,Trawlable: Contains successful tow(s)
+0.1,Unknown: Contains historical tows(s)
+0,Unknown: Does not contain historical tows
+-1,Untrawlable: Fully seached and deemed untrawlable
+-2,De-Facto Untrawlable: Station area < 5km2 minimum for sampling
+-2.1,De-Facto Untrawlable: Intersects with no-trawling zone
+-3,Not currently used (historical station)

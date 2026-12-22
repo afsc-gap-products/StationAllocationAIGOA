@@ -23,7 +23,7 @@ station_allocation_path <- paste0("Y:/RACE_GF/", survey, "/",
                                   tolower(x = survey_short), "_", year,
                                   "_station_allocation_", total_n, "stn.xlsx")
 output_path <- paste0("Y:/RACE_GF/RACE_Survey_App/files/Station info/AI_GOA/",
-                      "Station logs/Paper logs/", survey_short, "/",
+                      "Station logs/", survey_short, "/",
                       year, " ", survey_short, " Skipper Station Logs.xlsx")
 
 goa_allocated_stations <- openxlsx::read.xlsx(
@@ -59,9 +59,9 @@ for (ipage in 1:length(x = vessel_names)) { ## Loop over vessels -- start
                      yes = goa_allocated_stations$LONGITUDE - 360,
                      no = goa_allocated_stations$LONGITUDE),
               decreasing = ifelse(test = survey_short == "AI",
-                                  yes = FALSE,
+                                  yes = TRUE,
                                   no = FALSE)), ],
-        select = c("VESSEL", "STATION", "STRATUM",
+        select = c("VESSEL", "STATION", "STRATUM", "STATION_TYPE",
                    "LATITUDE", "LONGITUDE")),
       "Comments" = ifelse(
         test = is.na(x = goa_allocated_stations$STATION_TYPE),
@@ -74,28 +74,37 @@ for (ipage in 1:length(x = vessel_names)) { ## Loop over vessels -- start
       check.names = F
     )
 
-  ## Reorder stations so that the bonus and new stations are interspersed
-  # Use ave() to get the row count within each STRATUM
-  row_idx <- ave(seq_len(nrow(paper_station_log)),
-                 paper_station_log$STRATUM,
-                 FUN = seq_along)
+  # Assuming your dataframe is named 'df' and is already sorted by longitude
 
-  # Define the priority logic
-  priority <- ifelse(row_idx == 1,
-                     yes = 1,
-                     no = ifelse(
-                       test = paper_station_log$STATION_TYPE %in%
-                         c("new"),
-                       yes = 2,
-                       no = 3))
+  # 1. Add a global tracking index to remember the original longitudinal order
+  paper_station_log$original_order <- seq_len(nrow(x = paper_station_log))
 
-  #Reorder the dataframe: sort by STRATUM first, then by our custom priority
-  paper_station_log <- paper_station_log[
-    order(paper_station_log$STRATUM, priority),
-  ]
+  # 2. Calculate the custom sort key within each stratum using ave()
+  # ave() applies a function to groups but returns a vector of the original length
+  paper_station_log$sort_key <-
+    ave(seq_len(nrow(x = paper_station_log)),
+        paper_station_log$STRATUM,
+        FUN = function(x) {
+          # Subset the original row indices for this stratum
+          types <- paper_station_log$STATION_TYPE[x]
 
-  #Clear row names
-  rownames(x = paper_station_log) <- NULL
+          # Find the original row index of the first 'assigned' station in this stratum
+          first_assigned_idx <- x[which(types == "assigned")[1]]
+
+          # Assign the keys: assigned stations keep their original global index,
+          # bonus/new stations get placed immediately after that first assigned index
+          ifelse(types == "assigned", x, first_assigned_idx + 0.5)
+        })
+
+  # 3. Sort the entire dataframe globally by this new key
+  paper_station_log <- paper_station_log[order(paper_station_log$sort_key), ]
+
+  # 4. Clean up the helper columns
+  paper_station_log$original_order <- NULL
+  paper_station_log$sort_key <- NULL
+  rownames(paper_station_log) <- NULL
+
+  ## convert to mins
 
   paper_station_log$LATITUDE <-
     StationAllocationAIGOA::convert_dd_to_mins(x = paper_station_log$LATITUDE)
@@ -104,7 +113,9 @@ for (ipage in 1:length(x = vessel_names)) { ## Loop over vessels -- start
 
   paper_station_log$VESSEL <- vessel_names[paste(paper_station_log$VESSEL)]
 
-  names(x = paper_station_log) <- c("Vessel", "ID", "Stratum",
+  paper_station_log <- subset(x = paper_station_log,
+                              select = -STATION_TYPE)
+  names(x = paper_station_log) <- c("Vessel", "Grid", "Stratum",
                                     "Latitude", "Longitude", "Comments")
 
   ## Create extra rows for alts
