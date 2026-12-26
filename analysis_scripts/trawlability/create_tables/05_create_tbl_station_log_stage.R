@@ -75,13 +75,13 @@ CREATE TABLE STATION_LOG_STAGE (
 gapindex::sql_query(channel = chl,
                     query = "
 CREATE TABLE AUDIT_STATION_LOG (
-    AUDIT_ID                  NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    AUDIT_ID                NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 	USER_NAME                 VARCHAR2(100) DEFAULT USER,
-    OPERATION_TIMESTAMP       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    LOG_ID                    NUMBER(10) NOT NULL,
-    FIELD_NAME                VARCHAR2(30) NOT NULL,
-    OLD_VALUE                 VARCHAR2(4000),
-    NEW_VALUE                 VARCHAR2(4000)
+    OPERATION_TIMESTAMP     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    LOG_ID                  NUMBER(10) NOT NULL,
+    FIELD_NAME              VARCHAR2(30) NOT NULL,
+    OLD_VALUE               VARCHAR2(4000),
+    NEW_VALUE               VARCHAR2(4000)
 );
 ")
 
@@ -117,7 +117,7 @@ DECLARE
                 UPPER(p_col_name),
                 p_old_val,
                 p_new_val,
-                USER,
+                COALESCE(SYS_CONTEXT('USERENV', 'PROXY_USER'), USER),
                 CURRENT_TIMESTAMP
             );
         END IF;
@@ -346,3 +346,4 @@ gapindex::sql_query(channel = chl,
                     query = "GRANT EXECUTE ON UPDATE_STATION_STAGE TO PUBLIC;")
 gapindex::sql_query(channel = chl,
                     query = "GRANT EXECUTE ON AUTO_UPDATE_TRAWL_STATUS TO PUBLIC;")
+
