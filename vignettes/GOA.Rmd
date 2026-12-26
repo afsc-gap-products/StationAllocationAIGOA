@@ -12,16 +12,16 @@ vignette: >
 In 2025, the Gulf of Alaska bottom trawl survey will be conducted under a new stratified random design. Oyafuso et al. (2021) describes the general methods used to define the new strata and Oyafuso et al. (2022) provides a comparison of optimized stratified designs versus the current random stratified design via simulation testing. The 2025 GOA stratified random survey design consists of two stratum variables. The first is NMFS management area, which consists of statistical reporting zones: 610 (Shumagin), 620 (Chirikof), 630 (Kodiak), 640 (West Yakutat), 650 (Southeast Outside). Within each NMFS management area, the optimization procedure described in Oyafuso et al. (2021) was used to define the placement of depth-defined strata in order to minimize expected sampling variance across a set of representative species (reproduced in Table 1, contained [here](data/GOA/species_list/species_list.csv)). The spatial footprint (0-700 m) and the sampling and statistical assumptions of the 2025 stratified random survey design will remain consistent with that of the current survey, thus ensuring the seamless continuation of the time series.
 
 ```{r Table 1, echo = F, warning=F, fig.width=5}
-library(flextable)
-spp_list <- read.csv(file = "../data/GOA/species_list/species_list.csv")
-spp_list$SPECIES_CODE <- as.character(x = spp_list$SPECIES_CODE)
-spp_list$GROUP[spp_list$GROUP == "REBS rockfish"] <- 
-  "REBS rockfish*"
-names(x = spp_list) <- c("Taxon Common Name", "AFSC Species Code", "AFSC Common Name") 
-
-spp_table <- flextable::flextable(data = spp_list, 
-                                  cwidth = 2)
-set_caption(x = spp_table, caption = "Table 1: Taxon List used in the Gulf of Alaska Bottom Trawl Stratified Random Survey Design. *REBS rockfishes are a complex of rougheye (RE), blackspotted (BS), and unidentified RE or RB rockfishes, grouped in this procedure due to identification confidence issues prior to 2006.")
+# library(flextable)
+# spp_list <- read.csv(file = "../data/GOA/species_list/species_list.csv")
+# spp_list$SPECIES_CODE <- as.character(x = spp_list$SPECIES_CODE)
+# spp_list$GROUP[spp_list$GROUP == "REBS rockfish"] <-
+#   "REBS rockfish*"
+# names(x = spp_list) <- c("Taxon Common Name", "AFSC Species Code", "AFSC Common Name") 
+# 
+# spp_table <- flextable::flextable(data = spp_list, 
+#                                   cwidth = 2)
+# set_caption(x = spp_table, caption = "Table 1: Taxon List used in the Gulf of Alaska Bottom Trawl Stratified Random Survey Design. *REBS rockfishes are a complex of rougheye (RE), blackspotted (BS), and unidentified RE or RB rockfishes, grouped in this procedure due to identification confidence issues prior to 2006.")
 ```
 
 # Implementation of the 2025 GOA BTS Design
