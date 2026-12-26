@@ -142,7 +142,7 @@ BEGIN
     VALUES (
         v_op_type,
         SYSTIMESTAMP,
-        USER,
+        COALESCE(SYS_CONTEXT('USERENV', 'PROXY_USER'), USER),
         v_station_id,
         v_survey_id,
         v_year,
